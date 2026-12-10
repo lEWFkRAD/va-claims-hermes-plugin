@@ -1,10 +1,12 @@
 name: va-claims
-version: 0.1.0
+version: 0.2.0
+manifest_version: 2
+api_version: 1
 description: "Full VA benefits tracker: disability claims (21-526EZ), GI Bill, health, CHAMPVA, SGLI/VGLI, deadlines, via the VA Lighthouse APIs."
 author: "Bearden / Onyx Systems"
-requires_hermes: ">=0.22.6"
+requires_hermes: ">=1.0.0"
 python_dependencies:
-  - pyjwt[crypto]>=2.8,<3
+  - "pyjwt[crypto]>=2.8,<3"
 config_schema:
   client_id:
     type: str

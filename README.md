@@ -22,8 +22,9 @@ Seven agent tools (toolset `va_claims`):
 | `va_benefit_track` | Records any benefit program with status, detail, and expiration; expirations become tracked deadlines (the 120-day VGLI window, CHAMPVA renewals, GI Bill use-by dates) |
 | `va_benefit_summary` | One-screen answer to "where am I with my VA benefits": every program, open claims, intents, and upcoming deadlines with days remaining |
 
-Desktop app page (Settings → Plugins enables it): a **VA Benefits** page with a
-benefits grid, claim phase trackers, deadline countdowns, and the full guide.
+Desktop app page (Settings → Plugins enables it): a **VA Benefits** page on the
+sidebar rail and ⌘K command palette with a benefits grid, claim phase trackers,
+deadline countdowns, and the full guide.
 
 ## Setup
 
@@ -49,12 +50,14 @@ tracking, and deadlines. Live VA data needs free credentials:
 - Data sent to VA: the veteran's ICN in a request header, plus the OAuth token
   exchange. Nothing else leaves the machine.
 - Local writes: one JSON file per veteran under
-  `~/.hermes/plugins-data/va-claims/` (claims, benefits, deadlines). No PII
+  `<HERMES_HOME>/plugin-data/va-claims/` (via `plugins.plugin_storage.plugin_data_dir`,
+  with automatic migration from legacy `plugins-data/va-claims/`). No PII
   leaves that file except via the ICN call above.
 - Credentials: VA client ID (config), your RSA private key path (config; the
   key file is yours, created by you), and the reference API key (declared
   secret, read through Hermes secret scope).
-- Python dependency: `pyjwt[crypto]` (JWT signing for the VA token request).
+- Python dependency: `pyjwt[crypto]>=2.8,<3` (JWT signing for the VA token
+  request, managed by Hermes PM; run `hermes pm repair` if missing).
 - No hooks, no middleware, no shell commands, no background processes.
 
 ## Compliance note
@@ -73,7 +76,7 @@ guide.py               federal-standards guide text with CFR citations
 schemas.py             tool schemas
 store.py               local per-veteran benefits file
 dashboard/plugin_api.py  FastAPI routes for the desktop page
-desktop/plugin.js      Hermes Desktop page (routes + sidebar nav + chip)
+desktop/plugin.js      Hermes Desktop page (routes + sidebar rail + ⌘K palette)
 ```
 
 ## Running as a standalone MCP server
@@ -89,5 +92,6 @@ differs. Needs Python 3.10+ and `mcp>=2`.
 
 Configuration via environment: `VA_CLAIMS_ICN`, `VA_CLAIMS_ENV`
 (sandbox/production), `VA_REFERENCE_API_KEY`, `VA_CLAIMS_CLIENT_ID`,
-`VA_CLAIMS_PRIVATE_KEY`. Tracker data lives under `$HERMES_HOME/plugins-data/
-va-claims/` (default `~/.hermes`).
+`VA_CLAIMS_PRIVATE_KEY`. Tracker data lives under `$HERMES_HOME/plugin-data/
+va-claims/` (default `%LOCALAPPDATA%\hermes` on Windows, `~/.hermes` on POSIX;
+legacy `plugins-data/va-claims/` files migrate automatically).
