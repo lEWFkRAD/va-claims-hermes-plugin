@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the va-claims tools as a standalone MCP server (stdio).
+r"""Run the va-claims tools as a standalone MCP server (stdio).
 
 The same seven tools the Hermes plugin registers, exposed over MCP so any
 MCP client (Claude Desktop, Codex, other agents) can use them without
@@ -13,7 +13,7 @@ equivalents):
   VA_REFERENCE_API_KEY    Benefits Reference Data API key
   VA_CLAIMS_CLIENT_ID     Lighthouse OAuth client ID (claims status/track)
   VA_CLAIMS_PRIVATE_KEY   path to the RSA private key PEM
-  HERMES_HOME             where plugins-data/va-claims/ lives (default ~/.hermes)
+  HERMES_HOME             where plugin-data/va-claims/ lives (default %LOCALAPPDATA%\hermes on Windows, ~/.hermes on POSIX)
 
 Run:  python3 mcp_server.py            (mcp>=2, stdio)
 Client config example:

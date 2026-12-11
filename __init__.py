@@ -62,10 +62,10 @@ def _env_or_cfg(ctx, key: str, env: str) -> str | None:
         return str(val).strip()
     try:
         from agent.secret_scope import get_secret
-
-        val = get_secret(env)
-    except Exception:
+    except ImportError:
         val = os.getenv(env)
+    else:
+        val = get_secret(env)
     return val.strip() if val and val.strip() else None
 
 
@@ -117,10 +117,13 @@ def _ccg_token(ctx, environment: str) -> tuple[str | None, str | None]:
     try:
         import jwt  # PyJWT[crypto]
     except ImportError:
-        return None, "PyJWT[crypto] is not installed in this environment (pip install 'PyJWT[crypto]')."
+        return None, (
+            "PyJWT[crypto] is not installed in this plugin's Python environment. "
+            "Run 'hermes pm repair' (or reinstall the plugin's declared pyjwt[crypto] dependency)."
+        )
 
     try:
-        pem = Path(key_path).expanduser().read_text()
+        pem = Path(key_path).expanduser().read_text(encoding="utf-8")
     except OSError as exc:
         return None, f"cannot read private key at {key_path}: {exc}"
 
@@ -202,8 +205,8 @@ def va_claim_track(ctx, args: dict[str, Any]) -> str:
             "documents_needed": attrs.get("documentsNeeded") or attrs.get("documents_needed"),
             "decision_letter_sent": attrs.get("decisionLetterSent") or attrs.get("decision_letter_sent"),
             "development_letter_sent": attrs.get("developmentLetterSent") or attrs.get("development_letter_sent"),
-            "min_est": attrs.get("minEstClaimDate") or attrs.get("minEstClaimDate"),
-            "max_est": attrs.get("maxEstClaimDate") or attrs.get("maxEstClaimDate"),
+            "min_est": attrs.get("minEstClaimDate") or attrs.get("min_est_claim_date"),
+            "max_est": attrs.get("maxEstClaimDate") or attrs.get("max_est_claim_date"),
             "contentions": attrs.get("contentions") or attrs.get("contention_list"),
             "events": attrs.get("eventsTimeline") or attrs.get("events_timeline"),
         }
@@ -268,7 +271,11 @@ def va_intent_to_file(ctx, args: dict[str, Any]) -> str:
     }
     # Intent to file preserves the effective date for 12 months.
     today = datetime.now(timezone.utc)
-    entry["expires_on"] = today.replace(year=today.year + 1).date().isoformat()
+    try:
+        expires = today.replace(year=today.year + 1)
+    except ValueError:  # Feb 29 -> Feb 28 the following year
+        expires = today.replace(year=today.year + 1, day=28)
+    entry["expires_on"] = expires.date().isoformat()
     store_data = store.load(icn)
     store_data["intent_to_file"].append(entry)
     path = store.save(icn, store_data)
